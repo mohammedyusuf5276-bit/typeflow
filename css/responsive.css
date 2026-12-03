@@ -1,0 +1,159 @@
+/* TypeFlow — Responsive Layout & Container Queries */
+
+@media (max-width: 1100px) {
+  .kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+  .results-detail-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    height: auto;
+    padding: 12px 16px;
+    border-inline-end: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-header {
+    padding: 0;
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  .sidebar-nav {
+    display: none;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .sidebar-nav.is-open {
+    display: flex;
+  }
+
+  .main-content {
+    padding: 20px 18px 40px;
+  }
+
+  .results-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .results-hero-metrics {
+    border-inline-end: none;
+    border-bottom: 1px solid var(--border);
+    padding-inline-end: 0;
+    padding-bottom: 16px;
+  }
+
+  .charts-two-col,
+  .settings-grid,
+  .curriculum-grid,
+  .generator-controls,
+  .filter-bar,
+  .compare-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  body.sidebar-collapsed .app-shell { grid-template-columns: 1fr; }
+  body.sidebar-collapsed .sidebar { padding: 12px 16px; }
+  body.sidebar-collapsed .sidebar-header { justify-content: space-between; }
+  body.sidebar-collapsed .brand-wordmark, body.sidebar-collapsed .nav-item span, body.sidebar-collapsed .sidebar-user, body.sidebar-collapsed .sidebar-status { display: block; }
+  body.sidebar-collapsed .sidebar-collapse-btn { display: inline-flex; }
+}
+
+@media (max-width: 600px) {
+  .kpi-grid,
+  .results-detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .recent-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 10px;
+  }
+
+  .typing-stage {
+    padding: 18px 16px;
+  }
+
+  .typing-passage {
+    font-size: 18px;
+  }
+
+  .typing-caret {
+    height: 23px;
+  }
+
+  .kb-key {
+    min-width: 28px;
+    height: 38px;
+    padding: 2px 3px;
+  }
+
+  .kb-key.kb-space {
+    min-width: 150px;
+  }
+}
+
+/* Container-query responsive stacked layout for History Table */
+@container (width < 660px) {
+  #history-table,
+  #history-table thead,
+  #history-table tbody,
+  #history-table tr,
+  #history-table th,
+  #history-table td {
+    display: block;
+  }
+
+  #history-table thead {
+    display: none;
+  }
+
+  #history-table tbody tr {
+    margin: 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    padding: 8px 12px;
+  }
+
+  #history-table tbody td,
+  #history-table tbody th {
+    border-bottom: 1px solid var(--border);
+    padding: 7px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  #history-table tbody td:last-child {
+    border-bottom: none;
+  }
+
+  #history-table tbody td[data-label]::before {
+    content: attr(data-label);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+}

@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <script>
+    try {
+      const savedScheme = localStorage.getItem("color-scheme");
+      if (savedScheme === "light" || savedScheme === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      } else {
+        document.querySelector('meta[name="color-scheme"]').content = "dark";
+        localStorage.setItem("color-scheme", "dark");
+      }
+    } catch (_) {}
+  </script>
+  <title>Dashboard | TypeFlow</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div class="brand-intro" id="brand-intro" aria-hidden="true">
+    <span class="intro-note intro-note--speed">WPM <strong>+</strong></span>
+    <span class="intro-note intro-note--keys">A S D F <i>·</i> J K L ;</span>
+    <span class="intro-note intro-note--accuracy"><b>✓</b> ACCURACY</span>
+    <span class="intro-note intro-note--cursor">| <span>keep your rhythm</span></span>
+    <img src="assets/typeflow-wordmark.jpg" alt="">
+    <span class="intro-key intro-key--one">T</span>
+    <span class="intro-key intro-key--two">F</span>
+    <span class="intro-key intro-key--three">↵</span>
+  </div>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <div class="app-shell" id="app-shell">
+    <!-- Primary Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <a href="#dashboard" class="brand" data-route="dashboard">
+          <img src="assets/typeflow-wordmark.jpg" alt="TypeFlow — Typing Analytics" class="brand-wordmark">
+        </a>
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation" aria-expanded="false" aria-controls="primary-nav">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn sidebar-collapse-btn" id="sidebar-collapse-btn" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="primary-nav">⇤</button>
+      </div>
+
+      <nav id="primary-nav" class="sidebar-nav" aria-label="Primary">
+        <ul class="nav-list">
+          <li>
+            <button type="button" class="nav-item" data-route="dashboard" aria-current="page">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="9" rx="1.5"/>
+                <rect x="14" y="3" width="7" height="5" rx="1.5"/>
+                <rect x="14" y="12" width="7" height="9" rx="1.5"/>
+                <rect x="3" y="16" width="7" height="5" rx="1.5"/>
+              </svg>
+              <span>Dashboard</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-route="practice">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="2"/>
+                <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>
+              </svg>
+              <span>Typing Test</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-route="results">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 3v18h18"/>
+                <path d="m7 14 4-4 4 3 5-6"/>
+              </svg>
+              <span>Latest Results</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-route="errors">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 8v5M12 16h.01"/>
+              </svg>
+              <span>Error Analytics</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-route="history">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
+                <path d="M12 7v5l3 2"/>
+              </svg>
+              <span>History</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-route="personalized">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <circle cx="12" cy="12" r="5"/>
+                <circle cx="12" cy="12" r="1.5"/>
+              </svg>
+              <span>Personalized Practice</span>
+            </button>
+          </li>
+        </ul>
+
+        <div class="nav-footer">
+          <button type="button" class="nav-item" data-route="settings">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            <span>Settings</span>
+          </button>
+          <div class="sidebar-user" id="sidebar-user">
+            <span class="sidebar-username" id="sidebar-username">Your profile</span>
+            <button type="button" class="text-link" id="btn-edit-name">Edit name</button>
+          </div>
+          <div class="sidebar-status" id="backend-status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-label">Python API connected</span>
+          </div>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Content Workspace -->
+    <main id="main-content" class="main-content">
+      <!-- 1. DASHBOARD VIEW -->
+      <section id="view-dashboard" class="view-section" aria-labelledby="dashboard-heading">
+        <header class="page-header">
+          <div>
+            <p class="eyebrow" id="dashboard-greeting">Workspace Overview</p>
+            <h1 id="dashboard-heading" class="page-title" tabindex="-1">Performance Dashboard</h1>
+            <p class="page-subtitle" id="dashboard-subtitle">Track typing speed, accuracy consistency, and character-level error patterns.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-secondary" id="dash-daily-btn">Daily Challenge</button>
+            <button type="button" class="btn btn-primary" id="dash-start-btn">Start Typing Test</button>
+          </div>
+        </header>
+
+        <!-- Quick Practice Strip -->
+        <section class="quick-practice-bar" aria-label="Quick practice modes">
+          <span class="quick-label">Quick start</span>
+          <div class="quick-pills">
+            <button type="button" class="pill-btn" data-quick-mode="30s" data-quick-cat="All">30s Sprint</button>
+            <button type="button" class="pill-btn" data-quick-mode="60s" data-quick-cat="All">60s Standard</button>
+            <button type="button" class="pill-btn" data-quick-mode="120s" data-quick-cat="All">120s Endurance</button>
+            <button type="button" class="pill-btn" data-quick-mode="passage" data-quick-cat="Programming">First Semester CS Q&amp;A</button>
+            <button type="button" class="pill-btn" data-quick-mode="passage" data-quick-cat="Business">Business Writing</button>
+            <button type="button" class="pill-btn" data-quick-mode="passage" data-quick-cat="Harvey Specter">Harvey Specter</button>
+          </div>
+        </section>
+
+        <!-- Empty State (shown when total_tests === 0) -->
+        <section id="dashboard-empty" class="empty-state card" hidden>
+          <div class="empty-state-inner">
+            <div class="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="2"/>
+                <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>
+              </svg>
+            </div>
+            <h2>No typing sessions recorded yet</h2>
+            <p>Complete your first typing test to unlock real speed trends, character-level heatmaps, and personalized weak-key training.</p>
+            <div class="empty-actions">
+              <button type="button" class="btn btn-primary" id="empty-start-btn">Take Baseline 60s Test</button>
+              <button type="button" class="btn btn-secondary" id="empty-daily-btn">Try Today's Challenge</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Active Dashboard Content (shown when total_tests > 0) -->
+        <div id="dashboard-populated" hidden>
+          <div class="kpi-grid" aria-label="Key performance metrics">
+            <article class="kpi-card">
+              <span class="kpi-label">Personal Best</span>
+              <div class="kpi-value-row">
+                <strong class="kpi-value" id="kpi-pb-wpm">0.0</strong>
+                <span class="kpi-unit">WPM</span>
+              </div>
+              <span class="kpi-meta" id="kpi-pb-cpm">0.0 CPM peak</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Average Speed</span>
+              <div class="kpi-value-row">
+                <strong class="kpi-value" id="kpi-avg-wpm">0.0</strong>
+                <span class="kpi-unit">WPM</span>
+              </div>
+              <span class="kpi-meta" id="kpi-avg-gross">0.0 gross WPM</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Average Accuracy</span>
+              <div class="kpi-value-row">
+                <strong class="kpi-value" id="kpi-avg-acc">0.0%</strong>
+              </div>
+              <span class="kpi-meta" id="kpi-best-streak">0 char best streak</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Completed Tests</span>
+              <div class="kpi-value-row">
+                <strong class="kpi-value" id="kpi-total-tests">0</strong>
+              </div>
+              <span class="kpi-meta">Persisted in JSON</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Total Practice Time</span>
+              <div class="kpi-value-row">
+                <strong class="kpi-value" id="kpi-total-time">0m 0s</strong>
+              </div>
+              <span class="kpi-meta" id="kpi-avg-cpm">0.0 avg CPM</span>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="card chart-card" aria-labelledby="dash-chart-title">
+              <div class="card-header">
+                <div>
+                  <h2 id="dash-chart-title" class="card-title">Performance Progress</h2>
+                  <p class="card-subtitle">Net WPM and accuracy across completed sessions</p>
+                </div>
+                <div class="chart-legend" aria-hidden="true">
+                  <span class="legend-item"><i class="legend-swatch swatch-primary"></i>Net WPM</span>
+                  <span class="legend-item"><i class="legend-swatch swatch-secondary"></i>Accuracy %</span>
+                </div>
+              </div>
+              <div id="dash-progress-chart" class="chart-container"></div>
+            </section>
+
+            <div class="dashboard-side-col">
+              <section class="card challenge-card" aria-labelledby="dash-challenge-title">
+                <div class="card-header">
+                  <div>
+                    <span class="badge badge-amber" id="dash-challenge-status">Daily Challenge</span>
+                    <h2 id="dash-challenge-title" class="card-title">Today's Passage</h2>
+                  </div>
+                </div>
+                <p class="challenge-passage-name" id="dash-challenge-name">Loading...</p>
+                <p class="challenge-meta" id="dash-challenge-meta"></p>
+                <div class="header-actions">
+                  <button type="button" class="btn btn-secondary" id="dash-challenge-launch" style="flex:1;">Practice Daily Challenge</button>
+                  <button type="button" class="btn btn-primary" id="dash-new-challenge-btn">New Challenge</button>
+                </div>
+              </section>
+
+              <section class="card rec-card" aria-labelledby="dash-rec-title">
+                <div class="card-header">
+                  <div>
+                    <h2 id="dash-rec-title" class="card-title">Personalized Focus</h2>
+                    <p class="card-subtitle">Derived from your recorded errors</p>
+                  </div>
+                  <button type="button" class="text-link" data-route="personalized">All drills</button>
+                </div>
+                <div id="dash-rec-body" class="rec-mini-list"></div>
+              </section>
+            </div>
+          </div>
+
+          <section class="card recent-card" aria-labelledby="dash-recent-title">
+            <div class="card-header">
+              <div>
+                <h2 id="dash-recent-title" class="card-title">Recent Attempts</h2>
+                <p class="card-subtitle">Select any row to inspect full analytics</p>
+              </div>
+              <button type="button" class="text-link" data-route="history">View all history</button>
+            </div>
+            <div id="dash-recent-list" class="recent-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- 2. TYPING PRACTICE ENGINE VIEW (Monkeytype-inspired) -->
+      <section id="view-practice" class="view-section" aria-labelledby="practice-heading" hidden>
+        <header class="practice-topbar" id="practice-topbar">
+          <div class="practice-title-wrap">
+            <h1 id="practice-heading" class="sr-heading" tabindex="-1">Typing Practice</h1>
+            <span class="passage-badge" id="practice-passage-meta">Everyday English · Beginner</span>
+          </div>
+
+          <!-- Monkeytype-style segmented configuration bar -->
+          <div class="mt-config-bar" role="toolbar" aria-label="Test configuration">
+            <div class="mt-group" role="group" aria-label="Test mode">
+              <button type="button" class="mt-opt" data-mode="30s">30s</button>
+              <button type="button" class="mt-opt" data-mode="60s" aria-pressed="true">60s</button>
+              <button type="button" class="mt-opt" data-mode="120s">120s</button>
+              <button type="button" class="mt-opt" data-mode="passage">Passage</button>
+              <button type="button" class="mt-opt" id="words-only-toggle" aria-pressed="false">Words only</button>
+              <div class="custom-time-control"><button type="button" class="mt-opt" id="custom-duration-mode" aria-pressed="false">Custom</button><input id="custom-duration-input" type="number" min="5" max="600" step="5" value="60" aria-label="Custom test duration in seconds"><span>sec</span></div>
+            </div>
+
+            <span class="mt-divider" aria-hidden="true"></span>
+
+            <div class="mt-select-group">
+              <label for="filter-category" class="visually-hidden">Passage Category</label>
+              <select id="filter-category" class="mt-select">
+                <option value="All">All Categories</option>
+                <option value="Programming">Programming</option>
+                <option value="Business">Business</option>
+                <option value="Everyday English">Everyday English</option>
+                <option value="Harvey Specter">Harvey Specter</option>
+              </select>
+
+              <label for="filter-difficulty" class="visually-hidden">Passage Difficulty</label>
+              <select id="filter-difficulty" class="mt-select">
+                <option value="All">All Levels</option>
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+              </select>
+            </div>
+
+            <span class="mt-divider" aria-hidden="true"></span>
+
+            <button type="button" class="mt-icon-toggle" id="practice-sound-toggle" aria-pressed="false" title="Toggle keystroke sound">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              </svg>
+              <span id="practice-sound-label">Sound Off</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="typing-arena-wrap">
+          <!-- Live Telemetry Bar -->
+          <div class="live-telemetry" aria-live="off">
+            <div class="telemetry-item telemetry-timer">
+              <span class="telemetry-label" id="live-timer-label">Time</span>
+              <strong class="telemetry-value" id="live-timer">60</strong>
+            </div>
+            <div class="telemetry-item">
+              <span class="telemetry-label">Net WPM</span>
+              <strong class="telemetry-value" id="live-wpm">0</strong>
+            </div>
+            <div class="telemetry-item">
+              <span class="telemetry-label">Accuracy</span>
+              <strong class="telemetry-value" id="live-acc">100%</strong>
+            </div>
+            <div class="telemetry-item">
+              <span class="telemetry-label">Errors</span>
+              <strong class="telemetry-value" id="live-errors">0</strong>
+            </div>
+            <div class="telemetry-item">
+              <span class="telemetry-label">Streak</span>
+              <strong class="telemetry-value" id="live-streak">0</strong>
+            </div>
+          </div>
+
+          <!-- Passage Header -->
+          <div class="passage-info-row">
+            <span class="passage-title-text" id="practice-passage-title">Loading passage...</span>
+            <span class="passage-progress-text" id="practice-progress-text">0 / 0 chars</span>
+          </div>
+
+          <!-- Monkeytype-inspired Typing Stage -->
+          <div class="typing-stage" id="typing-stage">
+            <textarea
+              id="typing-input"
+              class="typing-hidden-input"
+              aria-label="Typing input capture"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+            ></textarea>
+
+            <div class="typing-caret" id="typing-caret" aria-hidden="true"></div>
+            <div class="pace-caret" id="pace-caret" aria-hidden="true" hidden><span>previous pace</span></div>
+            <div class="typing-passage" id="typing-passage" aria-hidden="true"></div>
+
+            <!-- Focus / Click to resume prompt -->
+            <div class="stage-overlay" id="stage-focus-overlay" hidden>
+              <div class="overlay-card">
+                <p class="overlay-title">Click here or press any key to focus</p>
+                <p class="overlay-sub">Timer begins automatically on your first keystroke. Pasting is disabled.</p>
+              </div>
+            </div>
+
+            <!-- Paused Overlay -->
+            <div class="stage-overlay" id="stage-pause-overlay" hidden>
+              <div class="overlay-card">
+                <p class="overlay-title">Test Paused</p>
+                <p class="overlay-sub">Timer is frozen. Resume when ready to continue.</p>
+                <button type="button" class="btn btn-primary" id="overlay-resume-btn">Resume Test</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Bar -->
+          <div class="practice-controls">
+            <div class="control-group">
+              <button type="button" class="btn btn-secondary" id="btn-restart-test">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+                </svg>
+                Restart
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-new-passage">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>
+                </svg>
+                New Passage
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-pause-test" disabled>Pause</button>
+            </div>
+
+            <div class="shortcut-hints">
+              <span><kbd>Esc</kbd> pause</span>
+              <span><kbd>Tab</kbd> + <kbd>Enter</kbd> restart</span>
+            </div>
+          </div>
+
+          <details class="card practice-finger-guide">
+            <summary>Finger placement guide <span>Show keyboard finger map</span></summary>
+            <div class="finger-guide" role="img" aria-label="QWERTY finger placement map with color-coded finger zones.">
+              <div class="finger-row"><span data-key="`" data-finger="left-pinky">`</span><span data-key="1" data-finger="left-pinky">1</span><span data-key="2" data-finger="left-ring">2</span><span data-key="3" data-finger="left-middle">3</span><span data-key="4" data-finger="left-index">4</span><span data-key="5" data-finger="left-index">5</span><span data-key="6" data-finger="right-index">6</span><span data-key="7" data-finger="right-index">7</span><span data-key="8" data-finger="right-middle">8</span><span data-key="9" data-finger="right-ring">9</span><span data-key="0" data-finger="right-pinky">0</span><span data-key="-" data-finger="right-pinky">-</span><span data-key="=" data-finger="right-pinky">=</span></div>
+              <div class="finger-row"><span data-key="q" data-finger="left-pinky">Q</span><span data-key="w" data-finger="left-ring">W</span><span data-key="e" data-finger="left-middle">E</span><span data-key="r" data-finger="left-index">R</span><span data-key="t" data-finger="left-index">T</span><span data-key="y" data-finger="right-index">Y</span><span data-key="u" data-finger="right-index">U</span><span data-key="i" data-finger="right-middle">I</span><span data-key="o" data-finger="right-ring">O</span><span data-key="p" data-finger="right-pinky">P</span><span data-key="[" data-finger="right-pinky">[</span><span data-key="]" data-finger="right-pinky">]</span><span data-key="\\" data-finger="right-pinky">\\</span></div>
+              <div class="finger-row finger-row-home"><span data-key="a" data-finger="left-pinky">A</span><span data-key="s" data-finger="left-ring">S</span><span data-key="d" data-finger="left-middle">D</span><span data-key="f" data-finger="left-index">F</span><span data-key="g" data-finger="left-index">G</span><span data-key="h" data-finger="right-index">H</span><span data-key="j" data-finger="right-index">J</span><span data-key="k" data-finger="right-middle">K</span><span data-key="l" data-finger="right-ring">L</span><span data-key=";" data-finger="right-pinky">;</span><span data-key="'" data-finger="right-pinky">'</span></div>
+              <div class="finger-row"><span data-key="z" data-finger="left-pinky">Z</span><span data-key="x" data-finger="left-ring">X</span><span data-key="c" data-finger="left-middle">C</span><span data-key="v" data-finger="left-index">V</span><span data-key="b" data-finger="left-index">B</span><span data-key="n" data-finger="right-index">N</span><span data-key="m" data-finger="right-index">M</span><span data-key="," data-finger="right-middle">,</span><span data-key="." data-finger="right-ring">.</span><span data-key="/" data-finger="right-pinky">/</span></div>
+              <div class="finger-row"><span class="finger-space" data-key=" " data-finger="thumb">SPACE</span></div>
+            </div>
+            <div class="finger-legend"><span data-finger="left-pinky">Left little</span><span data-finger="left-ring">Left ring</span><span data-finger="left-middle">Left middle</span><span data-finger="left-index">Left index</span><span data-finger="right-index">Right index</span><span data-finger="right-middle">Right middle</span><span data-finger="right-ring">Right ring</span><span data-finger="right-pinky">Right little</span><span data-finger="thumb">Thumbs</span></div>
+          </details>
+        </div>
+      </section>
+
+      <!-- 3. TYPING RESULTS DASHBOARD VIEW -->
+      <section id="view-results" class="view-section" aria-labelledby="results-heading" hidden>
+        <header class="page-header">
+          <div>
+            <p class="eyebrow" id="results-meta">Session Complete</p>
+            <h1 id="results-heading" class="page-title" tabindex="-1">Typing Results</h1>
+            <p class="page-subtitle" id="results-passage-name">Detailed performance breakdown and historical comparison</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-secondary" id="res-repeat-btn">Repeat Passage</button>
+            <button type="button" class="btn btn-secondary" id="res-weak-btn">Practice Weak Areas</button>
+            <button type="button" class="btn btn-primary" id="res-next-btn">Next Test</button>
+          </div>
+        </header>
+
+        <section id="results-empty" class="empty-state card" hidden>
+          <div class="empty-state-inner">
+            <h2>No test result selected</h2>
+            <p>Complete a typing test or pick a past attempt from History to inspect detailed progression charts.</p>
+            <button type="button" class="btn btn-primary" id="results-empty-start">Start a Typing Test</button>
+          </div>
+        </section>
+
+        <div id="results-populated" hidden>
+          <!-- Monkeytype-style Hero: Big WPM/ACC on left + Speed/Accuracy Progression Chart on right -->
+          <div class="results-hero card">
+            <div class="results-hero-metrics">
+              <div class="hero-stat">
+                <span class="hero-label">wpm</span>
+                <strong class="hero-number accent" id="res-net-wpm">0.0</strong>
+                <span class="hero-badge" id="res-pb-badge" hidden>New Personal Best</span>
+              </div>
+              <div class="hero-stat">
+                <span class="hero-label">acc</span>
+                <strong class="hero-number" id="res-accuracy">0.0%</strong>
+                <span class="hero-sub" id="res-prev-delta">First recorded test</span>
+              </div>
+              <div class="hero-meta-grid">
+                <div>
+                  <span class="meta-k">test type</span>
+                  <span class="meta-v" id="res-test-type">-</span>
+                </div>
+                <div>
+                  <span class="meta-k">vs best</span>
+                  <span class="meta-v" id="res-pb-delta">-</span>
+                </div>
+              </div>
+            </div>
+            <div class="results-hero-chart">
+              <div class="chart-header-inline">
+                <span class="chart-mini-title">Typing Speed &amp; Accuracy Progression</span>
+                <div class="chart-legend" aria-hidden="true">
+                  <span class="legend-item"><i class="legend-swatch swatch-primary"></i>Net WPM</span>
+                  <span class="legend-item"><i class="legend-swatch swatch-muted"></i>Gross WPM</span>
+                  <span class="legend-item"><i class="legend-swatch swatch-secondary"></i>Accuracy %</span>
+                </div>
+              </div>
+              <div id="res-timeline-chart" class="chart-container"></div>
+            </div>
+          </div>
+
+          <!-- Secondary Precision Grid -->
+          <div class="results-detail-grid">
+            <article class="detail-stat">
+              <span class="detail-label">Gross WPM</span>
+              <strong class="detail-val" id="res-gross-wpm">0.0</strong>
+            </article>
+            <article class="detail-stat">
+              <span class="detail-label">CPM</span>
+              <strong class="detail-val" id="res-cpm">0.0</strong>
+            </article>
+            <article class="detail-stat">
+              <span class="detail-label">Characters (Correct / Wrong)</span>
+              <strong class="detail-val" id="res-char-counts">0 / 0</strong>
+            </article>
+            <article class="detail-stat">
+              <span class="detail-label">Total Mistakes</span>
+              <strong class="detail-val" id="res-errors">0</strong>
+            </article>
+            <article class="detail-stat">
+              <span class="detail-label">Longest Mistake-Free Stretch</span>
+              <strong class="detail-val" id="res-streak">0 chars</strong>
+            </article>
+            <article class="detail-stat">
+              <span class="detail-label">Test Duration</span>
+              <strong class="detail-val" id="res-duration">0.0s</strong>
+            </article>
+            <article class="detail-stat">
+              <span class="detail-label">Words Typed</span>
+              <strong class="detail-val" id="res-words">0</strong>
+            </article>
+          </div>
+
+          <!-- Session Error Summary -->
+          <section class="card session-errors-card" aria-labelledby="res-session-err-title">
+            <div class="card-header">
+              <div>
+                <h2 id="res-session-err-title" class="card-title">Session Error Breakdown</h2>
+                <p class="card-subtitle">Characters and words that slowed this attempt</p>
+              </div>
+            </div>
+            <div id="res-session-errors" class="session-errors-body"></div>
+          </section>
+
+          <!-- Multi-chart Historical Analytics -->
+          <div class="charts-two-col">
+            <section class="card chart-card" aria-labelledby="res-acc-chart-title">
+              <div class="card-header">
+                <div>
+                  <h2 id="res-acc-chart-title" class="card-title">Accuracy Progression</h2>
+                  <p class="card-subtitle">Second-by-second keystroke precision during this run</p>
+                </div>
+              </div>
+              <div id="res-accuracy-chart" class="chart-container"></div>
+            </section>
+
+            <section class="card chart-card" aria-labelledby="res-scatter-title">
+              <div class="card-header">
+                <div>
+                  <h2 id="res-scatter-title" class="card-title">Speed vs Accuracy</h2>
+                  <p class="card-subtitle">All completed sessions (current attempt highlighted)</p>
+                </div>
+              </div>
+              <div id="res-scatter-chart" class="chart-container"></div>
+            </section>
+          </div>
+
+          <section class="card chart-card" aria-labelledby="res-history-chart-title">
+            <div class="card-header">
+              <div>
+                <h2 id="res-history-chart-title" class="card-title">Historical Performance</h2>
+                <p class="card-subtitle">Long-term WPM and accuracy trajectory across tests</p>
+              </div>
+            </div>
+            <div id="res-history-chart" class="chart-container"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- 4. ERROR ANALYTICS VIEW -->
+      <section id="view-errors" class="view-section" aria-labelledby="errors-heading" hidden>
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">Keystroke Diagnostics</p>
+            <h1 id="errors-heading" class="page-title" tabindex="-1">Error Analytics</h1>
+            <p class="page-subtitle">Real character-level accuracy, keyboard heatmap, and actionable coaching insights.</p>
+          </div>
+          <div class="header-actions filter-inline">
+            <label for="err-filter-category" class="visually-hidden">Filter by category</label>
+            <select id="err-filter-category" class="input-select">
+              <option value="All">All Categories</option>
+              <option value="Programming">Programming</option>
+              <option value="Business">Business</option>
+              <option value="Everyday English">Everyday English</option>
+              <option value="Harvey Specter">Harvey Specter</option>
+            </select>
+            <button type="button" class="btn btn-primary" id="err-practice-weak-btn">Practice Weak Keys</button>
+          </div>
+        </header>
+
+        <section id="errors-empty" class="empty-state card" hidden>
+          <div class="empty-state-inner">
+            <h2>No error analytics available yet</h2>
+            <p>TypeFlow records every keystroke and character substitution during tests to map your exact weak spots.</p>
+            <button type="button" class="btn btn-primary" id="errors-empty-start">Start Typing Test</button>
+          </div>
+        </section>
+
+        <div id="errors-populated" hidden>
+          <!-- Personalized Insights -->
+          <section class="card insights-card" aria-labelledby="insights-title">
+            <div class="card-header">
+              <div>
+                <h2 id="insights-title" class="card-title">Personalized Diagnostic Insights</h2>
+                <p class="card-subtitle" id="err-summary-meta"></p>
+              </div>
+            </div>
+            <div id="err-insights-list" class="insights-grid"></div>
+          </section>
+
+          <!-- Interactive Keyboard Heatmap -->
+          <section class="card heatmap-card" aria-labelledby="heatmap-title">
+            <div class="card-header">
+              <div>
+                <h2 id="heatmap-title" class="card-title">Keyboard Accuracy Heatmap</h2>
+                <p class="card-subtitle">Hover or focus any key to inspect attempts, errors, and exact accuracy</p>
+              </div>
+              <div class="heatmap-legend" aria-hidden="true">
+                <span class="hm-chip hm-high">96%+</span>
+                <span class="hm-chip hm-mid">90–95%</span>
+                <span class="hm-chip hm-low">&lt; 90%</span>
+                <span class="hm-chip hm-none">No data</span>
+              </div>
+            </div>
+            <div id="keyboard-heatmap" class="keyboard-heatmap"></div>
+            <div id="heatmap-inspector" class="heatmap-inspector">Hover or select a key to inspect detailed keystroke statistics.</div>
+          </section>
+
+          <section class="card finger-guide-card" aria-labelledby="finger-guide-title">
+            <div class="card-header"><div><h2 id="finger-guide-title" class="card-title">Finger Placement Guide</h2><p class="card-subtitle">Rest your fingers on the home row. Colors show which finger reaches each key.</p></div></div>
+            <div class="finger-guide" role="img" aria-label="QWERTY finger placement map with home-row positions and color-coded finger zones.">
+              <div class="finger-row"><span data-finger="left-pinky">Q</span><span data-finger="left-ring">W</span><span data-finger="left-middle">E</span><span data-finger="left-index">R</span><span data-finger="left-index">T</span><span data-finger="right-index">Y</span><span data-finger="right-index">U</span><span data-finger="right-middle">I</span><span data-finger="right-ring">O</span><span data-finger="right-pinky">P</span></div>
+              <div class="finger-row finger-row-home"><span data-finger="left-pinky">A</span><span data-finger="left-ring">S</span><span data-finger="left-middle">D</span><span data-finger="left-index">F</span><span data-finger="left-index">G</span><span data-finger="right-index">H</span><span data-finger="right-index">J</span><span data-finger="right-middle">K</span><span data-finger="right-ring">L</span><span data-finger="right-pinky">;</span></div>
+              <div class="finger-row"><span data-finger="left-pinky">Z</span><span data-finger="left-ring">X</span><span data-finger="left-middle">C</span><span data-finger="left-index">V</span><span data-finger="left-index">B</span><span data-finger="right-index">N</span><span data-finger="right-index">M</span><span data-finger="right-middle">,</span><span data-finger="right-ring">.</span><span data-finger="right-pinky">/</span></div>
+              <div class="finger-row"><span class="finger-space" data-finger="thumb">SPACE · thumbs</span></div>
+            </div>
+            <div class="finger-legend"><span data-finger="left-pinky">Left little</span><span data-finger="left-ring">Left ring</span><span data-finger="left-middle">Left middle</span><span data-finger="left-index">Left index</span><span data-finger="right-index">Right index</span><span data-finger="right-middle">Right middle</span><span data-finger="right-ring">Right ring</span><span data-finger="right-pinky">Right little</span><span data-finger="thumb">Thumbs</span></div>
+          </section>
+
+          <!-- Category Accuracy Breakdown -->
+          <section class="card" aria-labelledby="cat-acc-title">
+            <div class="card-header">
+              <div>
+                <h2 id="cat-acc-title" class="card-title">Character Type Breakdown</h2>
+                <p class="card-subtitle">Accuracy across letters, uppercase shifts, punctuation, spaces, and digits</p>
+              </div>
+            </div>
+            <div id="err-category-breakdown" class="category-meters"></div>
+          </section>
+
+          <!-- Lowest Accuracy & Most Mistyped Charts -->
+          <div class="charts-two-col">
+            <section class="card" aria-labelledby="lowest-acc-title">
+              <div class="card-header">
+                <div>
+                  <h2 id="lowest-acc-title" class="card-title">Lowest Accuracy Characters</h2>
+                  <p class="card-subtitle">Characters needing immediate drill reinforcement</p>
+                </div>
+              </div>
+              <div id="err-lowest-chart" class="bar-list"></div>
+            </section>
+
+            <section class="card" aria-labelledby="most-mistyped-title">
+              <div class="card-header">
+                <div>
+                  <h2 id="most-mistyped-title" class="card-title">Most Frequently Mistyped</h2>
+                  <p class="card-subtitle">Total mistyped keystrokes and common substitutions</p>
+                </div>
+              </div>
+              <div id="err-frequent-chart" class="bar-list"></div>
+            </section>
+          </div>
+
+          <!-- Mistyped Words -->
+          <section class="card" aria-labelledby="mistyped-words-title">
+            <div class="card-header">
+              <div>
+                <h2 id="mistyped-words-title" class="card-title">Commonly Mistyped Words</h2>
+                <p class="card-subtitle">Words from your sessions with the highest error counts</p>
+              </div>
+            </div>
+            <div id="err-words-list" class="word-chips"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- 5. TYPING HISTORY VIEW -->
+      <section id="view-history" class="view-section" aria-labelledby="history-heading" hidden>
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">Persistent Records</p>
+            <h1 id="history-heading" class="page-title" tabindex="-1">Typing History</h1>
+            <p class="page-subtitle">Filter, compare, inspect, and manage all saved typing attempts.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-secondary" id="hist-compare-btn" disabled>Compare Selected (0/2)</button>
+            <button type="button" class="btn btn-danger-outline" id="hist-clear-btn">Clear History</button>
+          </div>
+        </header>
+
+        <!-- Filter Bar -->
+        <section class="card filter-bar" aria-label="History filters">
+          <div class="filter-field">
+            <label for="hist-search">Search</label>
+            <input type="search" id="hist-search" class="input-control" placeholder="Passage title or mode...">
+          </div>
+          <div class="filter-field">
+            <label for="hist-category">Category</label>
+            <select id="hist-category" class="input-select">
+              <option value="All">All Categories</option>
+              <option value="Programming">Programming</option>
+              <option value="Business">Business</option>
+              <option value="Everyday English">Everyday English</option>
+              <option value="Harvey Specter">Harvey Specter</option>
+              <option value="Personalized">Personalized</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label for="hist-difficulty">Difficulty</label>
+            <select id="hist-difficulty" class="input-select">
+              <option value="All">All Difficulties</option>
+              <option value="beginner">Beginner</option>
+              <option value="intermediate">Intermediate</option>
+              <option value="advanced">Advanced</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label for="hist-date-range">Date Range</label>
+            <select id="hist-date-range" class="input-select">
+              <option value="all">All Time</option>
+              <option value="today">Today</option>
+              <option value="7d">Last 7 Days</option>
+              <option value="30d">Last 30 Days</option>
+            </select>
+          </div>
+        </section>
+
+        <section id="history-empty" class="empty-state card" hidden>
+          <div class="empty-state-inner">
+            <h2>No matching attempts found</h2>
+            <p>Complete a typing test or adjust your filters to view persisted sessions.</p>
+            <button type="button" class="btn btn-primary" id="history-empty-start">Start Typing Test</button>
+          </div>
+        </section>
+
+        <div id="history-populated" class="card table-card" hidden>
+          <div tabindex="0" role="region" aria-labelledby="history-table-caption" class="table-wrapper">
+            <table id="history-table">
+              <caption id="history-table-caption" class="visually-hidden">Completed typing test attempts</caption>
+              <thead>
+                <tr>
+                  <th scope="col" class="col-check">Compare</th>
+                  <th scope="col">Date &amp; Time</th>
+                  <th scope="col">Passage</th>
+                  <th scope="col">Mode / Level</th>
+                  <th scope="col">Net WPM</th>
+                  <th scope="col">CPM</th>
+                  <th scope="col">Accuracy</th>
+                  <th scope="col">Errors</th>
+                  <th scope="col">Duration</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. PERSONALIZED PRACTICE VIEW -->
+      <section id="view-personalized" class="view-section" aria-labelledby="personalized-heading" hidden>
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">Adaptive Coaching</p>
+            <h1 id="personalized-heading" class="page-title" tabindex="-1">Personalized Practice</h1>
+            <p class="page-subtitle">Targeted passages generated dynamically from your real error profile and speed tier.</p>
+          </div>
+        </header>
+
+        <!-- Custom Passage Generator -->
+        <section class="card generator-card" aria-labelledby="gen-title">
+          <div class="card-header">
+            <div>
+              <h2 id="gen-title" class="card-title">Custom Weak-Key Passage Generator</h2>
+              <p class="card-subtitle">Select target characters and drill focus to generate a fresh tailored passage via Python</p>
+            </div>
+          </div>
+          <div class="generator-controls">
+            <div class="gen-field">
+              <label for="gen-focus-mode">Training Focus</label>
+              <select id="gen-focus-mode" class="input-select">
+                <option value="weak_chars">Weak Character Training</option>
+                <option value="accuracy">Accuracy Stabilization</option>
+                <option value="speed">Speed Rhythm &amp; Flow</option>
+                <option value="punctuation">Punctuation &amp; Symbols</option>
+              </select>
+            </div>
+            <div class="gen-field gen-keys-field">
+              <label for="gen-target-chars">Target Characters (comma or space separated)</label>
+              <input type="text" id="gen-target-chars" class="input-control" placeholder="e.g. r, t, p, s" maxlength="24">
+            </div>
+            <div class="gen-actions">
+              <button type="button" class="btn btn-primary" id="gen-launch-btn">Generate &amp; Practice</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Personalized Drill Modules -->
+        <section aria-labelledby="rec-modules-title">
+          <h2 id="rec-modules-title" class="section-heading">Recommended Drills</h2>
+          <div id="personalized-modules" class="modules-grid"></div>
+        </section>
+
+        <!-- Curriculum Progression -->
+        <section aria-labelledby="curriculum-title" class="curriculum-section">
+          <h2 id="curriculum-title" class="section-heading">Skill Progression Track</h2>
+          <div id="personalized-curriculum" class="curriculum-grid"></div>
+        </section>
+      </section>
+
+      <!-- 7. SETTINGS VIEW -->
+      <section id="view-settings" class="view-section" aria-labelledby="settings-heading" hidden>
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">Preferences &amp; Data</p>
+            <h1 id="settings-heading" class="page-title" tabindex="-1">Settings</h1>
+            <p class="page-subtitle">Customize theme, typing defaults, highlight palette, and JSON/CSV data portability.</p>
+          </div>
+        </header>
+
+        <div class="settings-grid">
+          <section class="card settings-card" aria-labelledby="set-appearance-title">
+            <h2 id="set-appearance-title" class="card-title">Appearance</h2>
+            <div class="setting-row">
+              <div>
+                <span class="setting-label">Color Theme</span>
+                <p class="setting-desc" id="theme-system-status">Warm coastal light theme or deep slate dark theme.</p>
+              </div>
+              <div class="segmented-control" role="radiogroup" aria-label="Color theme">
+                <button type="button" class="seg-btn" role="radio" data-theme-choice="system" aria-checked="false">System</button>
+                <button type="button" class="seg-btn" role="radio" data-theme-choice="light" aria-checked="false">Light</button>
+                <button type="button" class="seg-btn" role="radio" data-theme-choice="dark" aria-checked="true">Dark</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <label for="set-visual-theme" class="setting-label">Visual Theme</label>
+                <p class="setting-desc">Choose the coastal palette, Doctor Doom iron and crimson, or GTA VI Vice City colors.</p>
+              </div>
+              <select id="set-visual-theme" class="input-select">
+                <option value="classic">Coastal (Current)</option>
+                <option value="doomsday">Doomsday</option>
+                <option value="gta6">GTA VI · Vice City</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <label for="set-highlight-palette" class="setting-label">Highlight Color Preference</label>
+                <p class="setting-desc">Character feedback colors used in the typing stage.</p>
+              </div>
+              <select id="set-highlight-palette" class="input-select">
+                <option value="emerald">Sage &amp; Clay</option>
+                <option value="ocean">Blue &amp; Sand</option>
+                <option value="contrast">High Contrast Monochrome</option>
+              </select>
+            </div>
+          </section>
+
+          <section class="card settings-card" aria-labelledby="set-typing-title">
+            <h2 id="set-typing-title" class="card-title">Typing Defaults</h2>
+            <div class="setting-row">
+              <div>
+                <label for="set-default-mode" class="setting-label">Default Test Duration</label>
+                <p class="setting-desc">Applied when starting a new typing session.</p>
+              </div>
+              <select id="set-default-mode" class="input-select">
+                <option value="30s">30 seconds</option>
+                <option value="60s">60 seconds</option>
+                <option value="120s">120 seconds</option>
+                <option value="passage">Full Passage</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <label for="set-default-difficulty" class="setting-label">Default Difficulty</label>
+                <p class="setting-desc">Default passage difficulty filter.</p>
+              </div>
+              <select id="set-default-difficulty" class="input-select">
+                <option value="All">All Levels</option>
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <label for="set-sound-toggle" class="setting-label">Typing Sound Effects</label>
+                <p class="setting-desc">Subtle Web Audio mechanical click on keystrokes.</p>
+              </div>
+              <input type="checkbox" id="set-sound-toggle" class="switch-input">
+            </div>
+          </section>
+
+          <section class="card settings-card settings-card-wide" aria-labelledby="set-data-title">
+            <h2 id="set-data-title" class="card-title">Data Persistence &amp; Portability</h2>
+            <p class="card-subtitle">Typing history is persisted on disk in <code>backend/data/attempts.json</code> via Python.</p>
+
+            <div class="data-actions-row">
+              <button type="button" class="btn btn-secondary" id="btn-export-json">Export History (JSON)</button>
+              <button type="button" class="btn btn-secondary" id="btn-export-csv">Export History (CSV)</button>
+              <label class="btn btn-secondary file-btn" for="import-json-input">
+                Import History (JSON)
+                <input type="file" id="import-json-input" accept=".json,application/json" class="visually-hidden">
+              </label>
+              <button type="button" class="btn btn-danger" id="btn-reset-all">Reset All User Data</button>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Confirmation Native Modal Dialog -->
+  <dialog id="confirm-dialog" class="tf-dialog" aria-labelledby="confirm-dialog-title">
+    <h1 id="confirm-dialog-title" class="dialog-title">Confirm Action</h1>
+    <p id="confirm-dialog-message" class="dialog-body"></p>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" value="cancel" class="btn btn-secondary" autofocus>Cancel</button>
+      <button type="submit" value="confirm" class="btn btn-danger" id="confirm-dialog-submit">Confirm</button>
+    </form>
+  </dialog>
+
+  <!-- Attempt Comparison Native Modal Dialog -->
+  <dialog id="compare-dialog" class="tf-dialog tf-dialog-wide" closedby="any" aria-labelledby="compare-dialog-title">
+    <div class="dialog-header-row">
+      <h1 id="compare-dialog-title" class="dialog-title">Attempt Comparison</h1>
+      <form method="dialog">
+        <button type="submit" value="close" class="icon-btn" aria-label="Close comparison">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </form>
+    </div>
+    <div id="compare-dialog-body" class="compare-body"></div>
+  </dialog>
+
+  <!-- Non-intrusive Polite Live Toast Region -->
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
