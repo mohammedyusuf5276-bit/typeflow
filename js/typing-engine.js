@@ -45,6 +45,7 @@ export class TypingEngine {
     this.categoryFilter = "All";
     this.difficultyFilter = "All";
     this.wordsOnly = false;
+    this.caseSensitive = false;
     this.lastMissedKey = null;
 
     // Session state
@@ -112,6 +113,7 @@ export class TypingEngine {
     this.resumeOverlayBtn = document.getElementById("overlay-resume-btn");
     this.practiceFingerGuide = document.querySelector(".practice-finger-guide");
     this.wordsOnlyToggle = document.getElementById("words-only-toggle");
+    this.caseSensitiveToggle = document.getElementById("case-sensitive-toggle");
     this.customDurationInput = document.getElementById("custom-duration-input");
     this.customDuration = Number(this.customDurationInput?.value) || 60;
   }
@@ -132,7 +134,12 @@ export class TypingEngine {
     this.wordsOnlyToggle?.addEventListener("click", () => {
       this.wordsOnly = !this.wordsOnly;
       this.wordsOnlyToggle.setAttribute("aria-pressed", String(this.wordsOnly));
-      if (this.currentPassage) this.setPassage(this.currentPassage, this.isDailyChallenge);
+      if (this.currentPassage) this.setPassage(this.sourcePassage || this.currentPassage, this.isDailyChallenge);
+    });
+    this.caseSensitiveToggle?.addEventListener("click", () => {
+      this.caseSensitive = !this.caseSensitive;
+      this.caseSensitiveToggle.setAttribute("aria-pressed", String(this.caseSensitive));
+      if (this.currentPassage) this.setPassage(this.sourcePassage || this.currentPassage, this.isDailyChallenge);
     });
 
     this.catSelect.addEventListener("change", () => {
@@ -318,12 +325,29 @@ export class TypingEngine {
   setPassage(passage, isDaily = false) {
     this.sourcePassage = passage;
     this.lastTimedPassageId = passage.id;
-    const text = this.wordsOnly
-      ? passage.text.replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim()
-      : passage.text;
+    const text = this.wordsOnly ? this._makeRandomWords(passage.text, 40) : passage.text;
     this.currentPassage = { ...passage, text };
     this.isDailyChallenge = isDaily;
     this.resetSession();
+  }
+
+  _makeRandomWords(sourceText, count = 40) {
+    const words = String(sourceText || "").match(/[\p{L}\p{N}]+/gu) || [];
+    if (!words.length) return "";
+    const randomized = [];
+    for (let i = 0; i < count; i += 1) {
+      randomized.push(words[Math.floor(Math.random() * words.length)]);
+    }
+    return randomized.join(" ");
+  }
+
+  _normalizeForComparison(value) {
+    const text = String(value ?? "");
+    return this.caseSensitive ? text : text.toLocaleLowerCase();
+  }
+
+  _isCharCorrect(typed, expected) {
+    return this._normalizeForComparison(typed) === this._normalizeForComparison(expected);
   }
 
   resetSession() {
@@ -471,6 +495,15 @@ export class TypingEngine {
   }
 
   _handleKeyDown(e) {
+    if (e.key === "Tab") {
+      e.preventDefault();
+      if (!this.paused) {
+        this.loadNextPassage();
+        this.focusInput();
+      }
+      return;
+    }
+
     if (this.finished) return;
 
     if (e.key === "Escape") {
@@ -521,7 +554,7 @@ export class TypingEngine {
 
     const idx = this.cursor;
     const expected = text[idx];
-    const isCorrect = key === expected;
+    const isCorrect = this._isCharCorrect(key, expected);
     this.lastMissedKey = isCorrect ? null : expected.toLowerCase();
 
     if (!this.charStats[expected]) {
@@ -587,13 +620,15 @@ export class TypingEngine {
     const selected = choices[Math.floor(Math.random() * choices.length)];
     if (!selected?.text) return;
     this.lastTimedPassageId = selected.id;
-    const nextText = this.wordsOnly
-      ? selected.text.replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim()
-      : selected.text;
+    const nextText = this.wordsOnly ? this._makeRandomWords(selected.text, 40) : selected.text;
     const addition = ` ${nextText}`;
     this.currentPassage = { ...this.currentPassage, text: previousText + addition };
     this.userChars.push(...new Array(addition.length).fill(null));
     this._buildWordMap(this.currentPassage.text);
+    // The passage renderer appends spans into existing null slots. Extend the
+    // span index first so newly appended timed-test characters get evaluated
+    // and painted just like the original passage.
+    this.charSpans.push(...new Array(addition.length).fill(null));
     this._renderPassage(this.currentPassage.text);
     if (this.charSpans[this.cursor]) this.charSpans[this.cursor].classList.add("ch-current");
     this.progressEl.textContent = `${this.cursor} / âˆž chars`;
@@ -643,7 +678,7 @@ export class TypingEngine {
     let correctChars = 0;
     let incorrectChars = 0;
     for (let i = 0; i < this.cursor; i += 1) {
-      if (this.userChars[i] === text[i]) {
+      if (this._isCharCorrect(this.userChars[i], text[i])) {
         correctChars += 1;
       } else {
         incorrectChars += 1;
@@ -688,11 +723,14 @@ export class TypingEngine {
 
   _updatePaceCaret() {
     if (!this.paceCaretEl) return;
-    if (!this.started || this.paused || this.finished || this.previousWpm <= 0 || !this.charSpans.length) {
+    if (!this.started || this.paused || this.finished || !this.charSpans.length) {
       this.paceCaretEl.hidden = true;
       return;
     }
-    const predictedIndex = Math.min(this.charSpans.length - 1, Math.floor((this.previousWpm * 5 * this._elapsedSeconds()) / 60));
+    const ghostWpm = this.previousWpm > 0 ? this.previousWpm : 40;
+    const ghostLabel = this.paceCaretEl.querySelector("span");
+    if (ghostLabel) ghostLabel.textContent = `Ghost · ${Math.round(ghostWpm)} WPM`;
+    const predictedIndex = Math.min(this.charSpans.length - 1, Math.floor((ghostWpm * 5 * this._elapsedSeconds()) / 60));
     const target = this.charSpans[predictedIndex];
     if (!target) return;
     const stageRect = this.stageEl.getBoundingClientRect();
@@ -758,25 +796,27 @@ export class TypingEngine {
     }
 
     // Keep active line scrolled smoothly within stage
-    const stagePadLeft = passageRect.left - stageRect.left;
-    const stagePadTop = passageRect.top - stageRect.top;
+    // Use layout offsets for stage coordinates. The bounding rectangle already
+    // includes the previous translate, so using its stage delta here feeds the
+    // old scroll amount back into the next one and makes the caret oscillate.
+    const passageLeft = this.passageEl.offsetLeft;
+    const passageTop = this.passageEl.offsetTop;
     if (this._targetDurationSeconds() !== null) {
       const visibleCaretX = stageRect.width * 0.34;
-      const scrollX = Math.max(0, x + stagePadLeft - visibleCaretX);
+      const caretLayoutX = x + passageLeft;
+      const scrollX = Math.max(0, caretLayoutX - visibleCaretX);
       this.passageEl.style.transform = `translate(${-scrollX}px, 0px)`;
-      this.caretEl.style.transform = `translate(${Math.round(x + stagePadLeft - scrollX)}px, ${Math.round(y + stagePadTop + 3)}px)`;
+      this.caretEl.style.transform = `translate(${Math.round(caretLayoutX - scrollX)}px, ${Math.round(y + passageTop + 3)}px)`;
       return;
     }
 
     const maxVisibleTop = stageRect.height - 105;
-    const currentShift = Math.max(0, y - 58);
-    const shiftY = y > maxVisibleTop ? currentShift : 0;
+    const caretLayoutY = y + passageTop;
+    const shiftY = caretLayoutY > maxVisibleTop ? Math.max(0, caretLayoutY - 58) : 0;
     this.passageEl.style.transform = `translateY(-${shiftY}px)`;
 
-    // Position caret relative to stage (matching shifted passage)
-    // Wait: passageRect.top already reflects the previous transform, so compute directly via passageOffset
-    const caretX = x + stagePadLeft;
-    const caretY = y + (this.passageEl.offsetTop || 28) - shiftY;
+    const caretX = x + passageLeft;
+    const caretY = caretLayoutY - shiftY;
 
     this.caretEl.style.transform = `translate(${Math.round(caretX)}px, ${Math.round(caretY + 3)}px)`;
   }
@@ -855,7 +895,7 @@ export class TypingEngine {
     const wordWasCompleted = typedText.length >= this.currentPassage.text.length || /\s$/.test(typedText);
     const wordsTyped = wordWasCompleted ? typedWords.length : Math.max(0, typedWords.length - 1);
     finalSnap.words_typed = wordsTyped;
-    finalSnap.correct_words = typedWords.slice(0, wordsTyped).filter((word, index) => word === expectedWords[index]).length;
+    finalSnap.correct_words = typedWords.slice(0, wordsTyped).filter((word, index) => this._normalizeForComparison(word) === this._normalizeForComparison(expectedWords[index])).length;
 
     const finalSec = Math.max(1, Math.round(durationSeconds));
     if (this.timeline.length === 0 || this.timeline[this.timeline.length - 1].second < finalSec) {

@@ -428,7 +428,7 @@
 }
 
 .typing-stage.is-timed-line { min-height: 170px; max-height: 210px; display: flex; align-items: center; }
-.typing-stage.is-timed-line .typing-passage { width: max-content; min-width: 100%; white-space: nowrap; overflow-wrap: normal; word-break: keep-all; transition: transform .08s linear; }
+.typing-stage.is-timed-line .typing-passage { width: max-content; min-width: 100%; white-space: nowrap; overflow-wrap: normal; word-break: keep-all; transition: transform .12s linear; }
 .typing-stage.is-timed-line .typing-passage .word-token { display: inline !important; white-space: nowrap; }
 
 .typing-passage .word-token {

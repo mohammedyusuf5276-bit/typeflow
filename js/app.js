@@ -70,7 +70,43 @@ class TypeFlowApp {
 
   async init() {
     const intro = document.getElementById("brand-intro");
-    window.setTimeout(() => intro?.classList.add("is-dismissed"), 1550);
+    window.setTimeout(() => {
+      const introLogo = intro?.querySelector("img");
+      const sidebarLogo = document.querySelector(".brand-wordmark");
+      if (!intro || !introLogo || !sidebarLogo || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        intro?.classList.add("is-dismissed");
+        return;
+      }
+
+      const from = introLogo.getBoundingClientRect();
+      const to = sidebarLogo.getBoundingClientRect();
+      if (!from.width || !from.height || !to.width || !to.height) {
+        intro.classList.add("is-dismissed");
+        return;
+      }
+
+      const travelingLogo = introLogo.cloneNode();
+      travelingLogo.removeAttribute("class");
+      travelingLogo.setAttribute("aria-hidden", "true");
+      travelingLogo.style.cssText = `position:fixed;z-index:1001;left:${from.left}px;top:${from.top}px;width:${from.width}px;height:${from.height}px;margin:0;object-fit:cover;border-radius:12px;opacity:1;transform-origin:top left;box-shadow:0 20px 70px rgba(0,0,0,.25);pointer-events:none;`;
+      introLogo.style.opacity = "0";
+      sidebarLogo.style.opacity = "0";
+      document.body.appendChild(travelingLogo);
+
+      const dx = to.left - from.left;
+      const dy = to.top - from.top;
+      const sx = to.width / from.width;
+      const sy = to.height / from.height;
+      const motion = travelingLogo.animate([
+        { transform: "translate(0, 0) scale(1, 1)", borderRadius: "12px", boxShadow: "0 20px 70px rgba(0,0,0,.25)" },
+        { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, borderRadius: "6px", boxShadow: "0 3px 12px rgba(0,0,0,.12)" },
+      ], { duration: 700, easing: "cubic-bezier(.22,.75,.25,1)", fill: "forwards" });
+      motion.onfinish = () => {
+        travelingLogo.remove();
+        sidebarLogo.style.opacity = "";
+        intro.classList.add("is-dismissed");
+      };
+    }, 1550);
     // Support dialog closedby="any" fallback on older Safari
     if (!("closedBy" in HTMLDialogElement.prototype)) {
       const outside = (e, dialog) => {
