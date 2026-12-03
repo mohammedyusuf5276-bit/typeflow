@@ -35,6 +35,7 @@ export class DashboardView {
 
     this.chartContainer = document.getElementById("dash-progress-chart");
     this.rankBodyEl = document.getElementById("dash-rank-body");
+    this.emptyRankBodyEl = document.getElementById("dash-rank-body-empty");
     this.challengeStatusEl = document.getElementById("dash-challenge-status");
     this.challengeNameEl = document.getElementById("dash-challenge-name");
     this.challengeMetaEl = document.getElementById("dash-challenge-meta");
@@ -85,6 +86,7 @@ export class DashboardView {
       let attempts = [];
       try { attempts = JSON.parse(localStorage.getItem("typeflow_local_attempts") || "[]"); } catch { /* ignore */ }
       if (!attempts.length) {
+        this._renderRank(0, this.emptyRankBodyEl);
         this.emptyEl.hidden = false;
         this.populatedEl.hidden = true;
         this.challengeNameEl.textContent = "Start with a sample passage";
@@ -109,6 +111,7 @@ export class DashboardView {
     }
 
     if (!summary || summary.total_tests === 0) {
+      this._renderRank(0, this.emptyRankBodyEl);
       this.emptyEl.hidden = false;
       this.populatedEl.hidden = true;
       return;
@@ -151,8 +154,8 @@ export class DashboardView {
     };
   }
 
-  _renderRank(bestWpm) {
-    if (!this.rankBodyEl) return;
+  _renderRank(bestWpm, target = this.rankBodyEl) {
+    if (!target) return;
     const ranks = [
       { name: "Rookie", min: 0 },
       { name: "Novice", min: 20 },
@@ -174,7 +177,7 @@ export class DashboardView {
       return `<li class="rank-row${active ? " is-current" : ""}"${active ? ' aria-current="step"' : ""}><span class="rank-position">${ranks.length - originalIndex}</span><span class="rank-name">${rank.name}</span><span class="rank-threshold">${rank.min}+ WPM</span>${active ? '<span class="rank-you">YOU</span>' : ""}</li>`;
     }).join("");
     const nextLabel = next ? `${(next.min - score).toFixed(1)} WPM to ${next.name}` : "Top rank reached";
-    this.rankBodyEl.innerHTML = `<div class="rank-current"><strong>${current.name}</strong><span>${score.toFixed(1)} best WPM</span></div><div class="rank-progress" role="progressbar" aria-label="Progress to next typing rank" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progress)}"><span style="width:${progress}%"></span></div><p class="rank-next">${nextLabel}</p><ol class="rank-list">${ladder}</ol>`;
+    target.innerHTML = `<div class="rank-current"><strong>${current.name}</strong><span>${score.toFixed(1)} best WPM</span></div><div class="rank-progress" role="progressbar" aria-label="Progress to next typing rank" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progress)}"><span style="width:${progress}%"></span></div><p class="rank-next">${nextLabel}</p><ol class="rank-list">${ladder}</ol>`;
   }
 
   _renderDailyChallenge(daily) {

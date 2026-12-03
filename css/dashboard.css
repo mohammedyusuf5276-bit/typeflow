@@ -134,6 +134,7 @@
 }
 
 .rank-current { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+.rank-card-empty { width: min(100%, 520px); margin: 24px auto 0; text-align: left; }
 .rank-current strong { color: var(--accent); font-size: 22px; }
 .rank-current span, .rank-next { color: var(--text-secondary); font-size: 12px; }
 .rank-progress { height: 7px; overflow: hidden; border-radius: 999px; background: var(--bg-elevated); }
