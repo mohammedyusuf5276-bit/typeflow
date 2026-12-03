@@ -152,7 +152,7 @@ export class TypingEngine {
     });
 
     this.restartBtn.addEventListener("click", () => {
-      this.resetSession();
+      this.loadNextPassage();
       this.focusInput();
     });
     this.newPassageBtn.addEventListener("click", () => {
@@ -294,14 +294,18 @@ export class TypingEngine {
   }
 
   loadNextPassage() {
-    let pool = this.passages;
+    let categoryPool = this.passages;
     if (this.categoryFilter !== "All") {
-      pool = pool.filter((p) => p.category === this.categoryFilter);
+      categoryPool = categoryPool.filter((p) => p.category === this.categoryFilter);
     }
-    if (this.difficultyFilter !== "All") {
-      pool = pool.filter((p) => p.difficulty === this.difficultyFilter);
-    }
-    if (pool.length === 0) return;
+    // Keep the selected category even when its passages do not have the
+    // currently selected difficulty. Otherwise changing categories can leave
+    // the old passage on screen because the filtered pool is empty.
+    let pool = this.difficultyFilter === "All"
+      ? categoryPool
+      : categoryPool.filter((p) => p.difficulty === this.difficultyFilter);
+    if (!pool.length) pool = categoryPool;
+    if (!pool.length) return;
 
     const activeId = this.sourcePassage?.id || this.currentPassage?.id;
     const candidates = pool.length > 1 && activeId
@@ -355,6 +359,10 @@ export class TypingEngine {
 
     const text = this.currentPassage.text;
     this.userChars = new Array(text.length).fill(null);
+    // Rebuild character spans for the selected passage. Reusing spans left the
+    // previous sentence visible after changing passages with different text.
+    this.charSpans = [];
+    this.passageEl.innerHTML = "";
     this._buildWordMap(text);
     this._renderPassage(text);
 

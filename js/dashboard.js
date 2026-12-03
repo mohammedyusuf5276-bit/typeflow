@@ -34,6 +34,7 @@ export class DashboardView {
     this.kpiAvgCpm = document.getElementById("kpi-avg-cpm");
 
     this.chartContainer = document.getElementById("dash-progress-chart");
+    this.rankBodyEl = document.getElementById("dash-rank-body");
     this.challengeStatusEl = document.getElementById("dash-challenge-status");
     this.challengeNameEl = document.getElementById("dash-challenge-name");
     this.challengeMetaEl = document.getElementById("dash-challenge-meta");
@@ -126,6 +127,7 @@ export class DashboardView {
     this.kpiTotalTime.textContent = formatDuration(summary.total_practice_seconds);
     this.kpiAvgCpm.textContent = `${summary.avg_cpm.toFixed(1)} avg CPM`;
 
+    this._renderRank(summary.personal_best_wpm);
     renderProgressChart(this.chartContainer, summary.progress_series || []);
     this._renderDailyChallenge(summary.daily_challenge);
     this._renderRecommendations(recs);
@@ -147,6 +149,32 @@ export class DashboardView {
       progress_series: attempts.slice().reverse().map((item) => ({ ...item, net_wpm: Number(item.net_wpm) || 0, accuracy: Number(item.accuracy) || 0 })),
       recent_attempts: attempts.slice(0, 6),
     };
+  }
+
+  _renderRank(bestWpm) {
+    if (!this.rankBodyEl) return;
+    const ranks = [
+      { name: "Rookie", min: 0 },
+      { name: "Novice", min: 20 },
+      { name: "Typist", min: 40 },
+      { name: "Pro", min: 60 },
+      { name: "Elite", min: 80 },
+      { name: "Master", min: 100 },
+    ];
+    const score = Math.max(0, Number(bestWpm) || 0);
+    let currentIndex = ranks.reduce((found, rank, index) => score >= rank.min ? index : found, 0);
+    const current = ranks[currentIndex];
+    const next = ranks[currentIndex + 1];
+    const progress = next
+      ? Math.min(100, Math.max(0, ((score - current.min) / (next.min - current.min)) * 100))
+      : 100;
+    const ladder = ranks.slice().reverse().map((rank, index) => {
+      const originalIndex = ranks.length - index - 1;
+      const active = originalIndex === currentIndex;
+      return `<li class="rank-row${active ? " is-current" : ""}"${active ? ' aria-current="step"' : ""}><span class="rank-position">${ranks.length - originalIndex}</span><span class="rank-name">${rank.name}</span><span class="rank-threshold">${rank.min}+ WPM</span>${active ? '<span class="rank-you">YOU</span>' : ""}</li>`;
+    }).join("");
+    const nextLabel = next ? `${(next.min - score).toFixed(1)} WPM to ${next.name}` : "Top rank reached";
+    this.rankBodyEl.innerHTML = `<div class="rank-current"><strong>${current.name}</strong><span>${score.toFixed(1)} best WPM</span></div><div class="rank-progress" role="progressbar" aria-label="Progress to next typing rank" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progress)}"><span style="width:${progress}%"></span></div><p class="rank-next">${nextLabel}</p><ol class="rank-list">${ladder}</ol>`;
   }
 
   _renderDailyChallenge(daily) {

@@ -133,6 +133,20 @@
   gap: 16px;
 }
 
+.rank-current { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+.rank-current strong { color: var(--accent); font-size: 22px; }
+.rank-current span, .rank-next { color: var(--text-secondary); font-size: 12px; }
+.rank-progress { height: 7px; overflow: hidden; border-radius: 999px; background: var(--bg-elevated); }
+.rank-progress span { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width .25s ease; }
+.rank-next { margin: 7px 0 12px; }
+.rank-list { display: flex; flex-direction: column; gap: 5px; padding: 0; margin: 0; list-style: none; }
+.rank-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto auto; align-items: center; gap: 8px; min-height: 30px; padding: 4px 7px; border: 1px solid transparent; border-radius: var(--radius-sm); color: var(--text-secondary); font-size: 12px; }
+.rank-position { color: var(--text-muted); font-family: var(--font-mono); font-size: 11px; }
+.rank-name { color: var(--text-primary); font-weight: 600; }
+.rank-threshold { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.rank-row.is-current { border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); background: var(--accent-soft); }
+.rank-you { color: var(--accent); font-size: 9px; font-weight: 750; letter-spacing: .08em; }
+
 .challenge-passage-name {
   margin: 4px 0 4px;
   font-size: 15px;
@@ -428,14 +442,14 @@
 }
 
 .ch-correct {
-  color: var(--ch-correct-fg);
-  background-color: var(--ch-correct-bg);
+  color: #fff;
+  background-color: transparent;
 }
 
 .ch-incorrect {
-  color: var(--ch-incorrect-fg);
-  background-color: var(--ch-incorrect-bg);
-  border-bottom: 2px solid var(--ch-incorrect-line);
+  color: #ff4d4f;
+  background-color: transparent;
+  border-bottom: 2px solid currentColor;
 }
 
 .ch-current {
