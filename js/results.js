@@ -127,29 +127,68 @@ export class ResultsView {
       await this.renderLatest();
       return;
     }
-    const [detail, summary] = await Promise.all([
-      apiGet(`/api/attempts/${encodeURIComponent(attemptId)}`),
-      apiGet("/api/summary"),
-    ]);
-    this.currentAttempt = detail.attempt;
-    this.currentComparison = detail.comparison;
-    this._renderAll(detail.attempt, detail.comparison, summary.progress_series || []);
+    try {
+      const [detail, summary] = await Promise.all([
+        apiGet(`/api/attempts/${encodeURIComponent(attemptId)}`),
+        apiGet("/api/summary"),
+      ]);
+      this.currentAttempt = detail.attempt;
+      this.currentComparison = detail.comparison;
+      this._renderAll(detail.attempt, detail.comparison, summary.progress_series || []);
+      return;
+    } catch (err) {
+      const attempts = this._getLocalAttempts();
+      const localAttempt = attempts.find((attempt) => String(attempt.id) === String(attemptId));
+      if (!localAttempt) throw err;
+      this.currentAttempt = localAttempt;
+      this.currentComparison = null;
+      this._renderAll(localAttempt, null, attempts.slice().reverse());
+    }
   }
 
   async renderLatest() {
     if (this.currentAttempt) {
-      const summary = await apiGet("/api/summary");
-      this._renderAll(this.currentAttempt, this.currentComparison, summary.progress_series || []);
+      let progressSeries = [];
+      try {
+        const summary = await apiGet("/api/summary");
+        progressSeries = summary.progress_series || [];
+      } catch {
+        progressSeries = this._getLocalAttempts().slice().reverse();
+      }
+      this._renderAll(this.currentAttempt, this.currentComparison, progressSeries);
       return;
     }
-    const summary = await apiGet("/api/summary");
-    const latest = summary.recent_attempts?.[0];
+    let latest;
+    let progressSeries = [];
+    try {
+      const summary = await apiGet("/api/summary");
+      latest = summary.recent_attempts?.[0];
+      progressSeries = summary.progress_series || [];
+    } catch {
+      const attempts = this._getLocalAttempts();
+      latest = attempts[0];
+      progressSeries = attempts.slice().reverse();
+    }
     if (!latest) {
       this.emptyEl.hidden = false;
       this.populatedEl.hidden = true;
       return;
     }
-    await this.renderById(latest.id);
+    if (latest.timeline || latest.char_stats) {
+      this.currentAttempt = latest;
+      this.currentComparison = null;
+      this._renderAll(latest, null, progressSeries);
+    } else {
+      await this.renderById(latest.id);
+    }
+  }
+
+  _getLocalAttempts() {
+    try {
+      return JSON.parse(localStorage.getItem("typeflow_local_attempts") || "[]");
+    } catch {
+      return [];
+    }
   }
 
   _renderAll(attempt, comparison, progressSeries) {

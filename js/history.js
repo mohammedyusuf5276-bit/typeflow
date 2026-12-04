@@ -91,13 +91,32 @@ export class HistoryView {
     if (this.searchInput.value.trim()) params.set("search", this.searchInput.value.trim());
 
     const qs = params.toString() ? `?${params.toString()}` : "";
-    const [attRes, sumRes] = await Promise.all([
-      apiGet(`/api/attempts${qs}`),
-      apiGet("/api/summary"),
-    ]);
-
-    this.attempts = attRes.attempts || [];
-    const pbId = sumRes.personal_best_attempt_id;
+    let pbId = null;
+    try {
+      const [attRes, sumRes] = await Promise.all([
+        apiGet(`/api/attempts${qs}`),
+        apiGet("/api/summary"),
+      ]);
+      this.attempts = attRes.attempts || [];
+      pbId = sumRes.personal_best_attempt_id;
+      this.clearBtn.disabled = (sumRes.total_tests || 0) === 0;
+    } catch (err) {
+      let localAttempts = [];
+      try { localAttempts = JSON.parse(localStorage.getItem("typeflow_local_attempts") || "[]"); } catch { /* ignore unavailable storage */ }
+      if (!localAttempts.length) throw err;
+      const search = this.searchInput.value.trim().toLocaleLowerCase();
+      const dateFrom = this._dateFromValue();
+      this.attempts = localAttempts.filter((attempt) => {
+        if (this.catSelect.value !== "All" && attempt.category !== this.catSelect.value) return false;
+        if (this.diffSelect.value !== "All" && attempt.difficulty !== this.diffSelect.value) return false;
+        if (dateFrom && String(attempt.created_at || "").slice(0, 10) < dateFrom) return false;
+        if (search && !`${attempt.passage_title || ""} ${attempt.category || ""} ${attempt.mode || ""}`.toLocaleLowerCase().includes(search)) return false;
+        return true;
+      });
+      const best = localAttempts.reduce((a, b) => Number(a.net_wpm) >= Number(b.net_wpm) ? a : b);
+      pbId = best.id;
+      this.clearBtn.disabled = true;
+    }
 
     // Keep selection valid
     const validIds = new Set(this.attempts.map((a) => a.id));
@@ -105,8 +124,6 @@ export class HistoryView {
       if (!validIds.has(id)) this.selectedIds.delete(id);
     }
     this._updateCompareBtn();
-
-    this.clearBtn.disabled = (sumRes.total_tests || 0) === 0;
 
     if (this.attempts.length === 0) {
       this.emptyEl.hidden = false;
